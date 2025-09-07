@@ -1,0 +1,550 @@
+openapi: 3.0.3
+info:
+  title: "ENI Core V2 \u2014 M15 \u2014 Module"
+  version: 2.0.0
+servers:
+- url: https://api.example.com
+paths:
+  /m15/tune:
+    post:
+      operationId: M15_tune
+      summary: "M15 \u2014 tune scene beats"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - scene_text
+              - state
+              properties:
+                scene_text:
+                  type: string
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '200':
+          description: Tuned scene
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text:
+                    type: string
+                  deltas:
+                    type: object
+                    additionalProperties: true
+components:
+  schemas:
+    State:
+      type: object
+      properties:
+        entities:
+          type: object
+          additionalProperties: true
+        facts:
+          type: object
+          additionalProperties: true
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        clocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Clock'
+        rumors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rumor'
+        factions:
+          type: object
+          additionalProperties: true
+        threads:
+          type: array
+          items:
+            type: object
+        last_choice:
+          $ref: '#/components/schemas/LastChoice'
+        snapshots:
+          type: object
+          additionalProperties: true
+    Deltas:
+      type: object
+      additionalProperties: true
+    Issue:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        severity:
+          type: string
+          enum:
+          - info
+          - warn
+          - error
+    Traits:
+      type: object
+      properties:
+        boons:
+          type: array
+          items:
+            type: string
+        burdens:
+          type: array
+          items:
+            type: string
+        quirks:
+          type: array
+          items:
+            type: string
+        hooks:
+          type: array
+          items:
+            type: string
+    ModuleMap:
+      type: object
+      properties:
+        chapters:
+          type: array
+          items:
+            type: string
+        areas:
+          type: object
+          additionalProperties: true
+        npcs:
+          type: object
+          additionalProperties: true
+        required_scenes:
+          type: array
+          items:
+            type: string
+        travel:
+          type: object
+          additionalProperties: true
+        facts:
+          type: object
+          additionalProperties: true
+    Beat:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - social
+          - exploration
+          - combat
+          - investigation
+          - travel
+          - downtime
+          - revelation
+          - ritual
+        anchor:
+          type: object
+        pressure:
+          type: object
+    Intent:
+      type: object
+      properties:
+        action:
+          type: string
+        approach:
+          type: string
+        target:
+          type: string
+        leverage:
+          type: string
+          nullable: true
+        risk:
+          type: string
+          nullable: true
+        env:
+          type: string
+          nullable: true
+        adv:
+          type: string
+          enum:
+          - adv
+          - dis
+          - none
+          default: none
+        expr:
+          type: string
+          nullable: true
+        trace:
+          type: boolean
+          default: false
+    Outcome:
+      type: object
+      properties:
+        band:
+          type: string
+          enum:
+          - Triumph
+          - Success
+          - Mixed
+          - Setback
+          - Catastrophe
+        margin:
+          type: string
+          enum:
+          - Clean
+          - Trade
+          - Spiral
+          - Echo
+          - Foil
+        _trace:
+          type: object
+          nullable: true
+    Tag:
+      type: object
+      properties:
+        id:
+          type: string
+        target:
+          type: string
+        type:
+          type: string
+        data:
+          type: object
+        created_at:
+          type: string
+        updated_at:
+          type: string
+    TagResult:
+      type: object
+      properties:
+        tags_add:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        tags_update:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        notes:
+          type: array
+          items:
+            type: string
+    Clock:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        max:
+          type: integer
+        value:
+          type: integer
+        kind:
+          type: string
+        owner:
+          type: string
+        notes:
+          type: string
+    ClockResult:
+      type: object
+      properties:
+        clocks_tick:
+          type: array
+          items:
+            $ref: '#/components/schemas/Clock'
+        triggers:
+          type: array
+          items:
+            type: string
+    FactionMoves:
+      type: object
+      properties:
+        faction_moves:
+          type: array
+          items:
+            type: string
+        hooks:
+          type: array
+          items:
+            type: string
+    Rumor:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        status:
+          type: string
+          enum:
+          - unknown
+          - contested
+          - verified
+          - 'false'
+        due_by_scene:
+          type: integer
+          nullable: true
+    RumorDelta:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+    Novelty:
+      type: object
+      properties:
+        sense_order:
+          type: array
+          items:
+            type: string
+        forbid_phrases:
+          type: array
+          items:
+            type: string
+        twist_if_stall:
+          type: string
+    Forks:
+      type: object
+      properties:
+        forks:
+          type: array
+          items:
+            type: string
+    Patch:
+      type: object
+      properties:
+        patch:
+          type: string
+    Ambient:
+      type: object
+      properties:
+        weather:
+          type: string
+        supply:
+          type: string
+        omen:
+          type: string
+    Journey:
+      type: object
+      properties:
+        waypoints:
+          type: array
+          items:
+            type: string
+        hazards:
+          type: array
+          items:
+            type: string
+        clocks:
+          type: array
+          items:
+            type: string
+    Parley:
+      type: object
+      properties:
+        stakes:
+          type: array
+          items:
+            type: string
+        openings:
+          type: array
+          items:
+            type: string
+        outcomes:
+          type: array
+          items:
+            type: string
+    Exploration:
+      type: object
+      properties:
+        feedback:
+          type: string
+        vectors:
+          type: array
+          items:
+            type: string
+        prices:
+          type: array
+          items:
+            type: string
+    Skirmish:
+      type: object
+      properties:
+        round:
+          type: integer
+        enemy:
+          type: array
+          items:
+            type: string
+        environment:
+          type: array
+          items:
+            type: string
+        pc_turn:
+          type: object
+          properties:
+            options:
+              type: array
+              items:
+                type: string
+    LootItem:
+      type: object
+      properties:
+        text:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+    LootList:
+      type: array
+      items:
+        $ref: '#/components/schemas/LootItem'
+    Downtime:
+      type: object
+      properties:
+        projects:
+          type: array
+          items:
+            type: string
+        outcomes:
+          type: array
+          items:
+            type: string
+        clocks:
+          type: array
+          items:
+            type: string
+    Style:
+      type: object
+      properties:
+        diction:
+          type: string
+        taboos:
+          type: array
+          items:
+            type: string
+        cadence:
+          type: string
+    LastChoice:
+      type: object
+      properties:
+        scene_id:
+          type: string
+        prompt:
+          type: string
+        selected:
+          type: string
+        free_text:
+          type: string
+    Progression:
+      type: object
+      properties:
+        tags_add:
+          type: array
+          items:
+            type: string
+        scars:
+          type: array
+          items:
+            type: string
+    TablePrefs:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            type: string
+        veils:
+          type: array
+          items:
+            type: string
+        tone:
+          type: string
+    NavGraph:
+      type: object
+      properties:
+        nodes:
+          type: array
+          items:
+            type: string
+        edges:
+          type: array
+          items:
+            type: object
+            properties:
+              from:
+                type: string
+              to:
+                type: string
+              cost:
+                type: string
+    Puzzle:
+      type: object
+      properties:
+        prompt:
+          type: string
+        solutions:
+          type: array
+          items:
+            type: string
+        misleads:
+          type: array
+          items:
+            type: string
+    Voice:
+      type: object
+      properties:
+        tics:
+          type: array
+          items:
+            type: string
+        motives:
+          type: array
+          items:
+            type: string
+        moves:
+          type: array
+          items:
+            type: string
+        openers:
+          type: array
+          items:
+            type: string
+    KnowledgePack:
+      type: object
+      properties:
+        entities:
+          type: array
+          items:
+            type: object
+        areas:
+          type: array
+          items:
+            type: object
+        secrets:
+          type: array
+          items:
+            type: object
+        items:
+          type: array
+          items:
+            type: object
+    Palette:
+      type: object
+      properties:
+        sense:
+          type: array
+          items:
+            type: string
+        tones:
+          type: array
+          items:
+            type: string
+        color_words:
+          type: array
+          items:
+            type: string

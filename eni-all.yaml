@@ -1,0 +1,1406 @@
+openapi: 3.0.3
+info:
+  title: "ENI Core V2 \u2014 All Modules (M01\u2013M33)"
+  version: 2.0.0
+servers:
+- url: https://api.example.com
+paths:
+  /m01/commit:
+    post:
+      operationId: M01_commit
+      summary: "M01 \u2014 commit deltas to state"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - state
+              - deltas
+              properties:
+                state:
+                  $ref: '#/components/schemas/State'
+                deltas:
+                  $ref: '#/components/schemas/Deltas'
+      responses:
+        '200':
+          description: Updated state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/State'
+  /m01/get:
+    post:
+      operationId: M01_get
+      summary: "M01 \u2014 get value by path"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - state
+              - path
+              properties:
+                state:
+                  $ref: '#/components/schemas/State'
+                path:
+                  type: string
+      responses:
+        '200':
+          description: Value
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value: {}
+  /m01/set:
+    post:
+      operationId: M01_set
+      summary: "M01 \u2014 set value by path"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - state
+              - path
+              - value
+              properties:
+                state:
+                  $ref: '#/components/schemas/State'
+                path:
+                  type: string
+                value: {}
+      responses:
+        '200':
+          description: Updated state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/State'
+  /m02/validate:
+    post:
+      operationId: M02_validate
+      summary: "M02 \u2014 validate draft scene"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - draft_scene
+              - map
+              - state
+              properties:
+                draft_scene:
+                  type: string
+                map:
+                  $ref: '#/components/schemas/ModuleMap'
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '200':
+          description: Fixed text and issues
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fixed_text:
+                    type: string
+                  issues:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Issue'
+  /m03/synthesize:
+    post:
+      operationId: M03_synthesize
+      summary: "M03 \u2014 synthesize traits"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                entity_bio:
+                  type: object
+                progress_flags:
+                  type: object
+      responses:
+        '200':
+          description: Trait bundle
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Traits'
+  /m04/ingest:
+    post:
+      operationId: M04_ingest
+      summary: "M04 \u2014 ingest module_context"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - module_context
+              - state
+              properties:
+                module_context:
+                  type: object
+                  additionalProperties: true
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '200':
+          description: Structured map
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModuleMap'
+  /m05/select:
+    post:
+      operationId: M05_select
+      summary: "M05 \u2014 select next beat"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - state
+              - map
+              properties:
+                state:
+                  $ref: '#/components/schemas/State'
+                map:
+                  $ref: '#/components/schemas/ModuleMap'
+      responses:
+        '200':
+          description: Beat selection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Beat'
+  /m06/resolve:
+    post:
+      operationId: M06_resolve
+      summary: "M06 \u2014 resolve intent to outcome"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - intent
+              - state
+              - map
+              properties:
+                intent:
+                  $ref: '#/components/schemas/Intent'
+                state:
+                  $ref: '#/components/schemas/State'
+                map:
+                  $ref: '#/components/schemas/ModuleMap'
+                seed:
+                  type: string
+                  nullable: true
+                opts:
+                  type: object
+                  nullable: true
+      responses:
+        '200':
+          description: Outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Outcome'
+  /m07/apply:
+    post:
+      operationId: M07_apply
+      summary: "M07 \u2014 apply outcome to tags"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - outcome
+              - state
+              properties:
+                outcome:
+                  $ref: '#/components/schemas/Outcome'
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '200':
+          description: Tag deltas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagResult'
+  /m08/advance:
+    post:
+      operationId: M08_advance
+      summary: "M08 \u2014 advance/regress clocks"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - cons
+              - state
+              properties:
+                cons:
+                  $ref: '#/components/schemas/TagResult'
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '200':
+          description: Clock ticks & triggers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClockResult'
+  /m09/turn:
+    post:
+      operationId: M09_turn
+      summary: "M09 \u2014 compute faction moves"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - state
+              - clocks
+              properties:
+                state:
+                  $ref: '#/components/schemas/State'
+                clocks:
+                  $ref: '#/components/schemas/ClockResult'
+      responses:
+        '200':
+          description: Faction moves & hooks
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FactionMoves'
+  /m10/resolve:
+    post:
+      operationId: M10_resolve
+      summary: "M10 \u2014 resolve a rumor"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - rumor_id
+              - verdict
+              properties:
+                rumor_id:
+                  type: string
+                verdict:
+                  type: string
+                  enum:
+                  - verified
+                  - 'false'
+      responses:
+        '200':
+          description: Rumor delta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RumorDelta'
+  /m10/promote:
+    post:
+      operationId: M10_promote
+      summary: "M10 \u2014 promote a rumor"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - rumor
+              properties:
+                rumor:
+                  $ref: '#/components/schemas/Rumor'
+      responses:
+        '200':
+          description: Rumor promoted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RumorDelta'
+  /m11/rotate:
+    post:
+      operationId: M11_rotate
+      summary: "M11 \u2014 rotate novelty/twist"
+      responses:
+        '200':
+          description: Novelty profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Novelty'
+  /m12/branch:
+    post:
+      operationId: M12_branch
+      summary: "M12 \u2014 branch on mixed results"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - outcome
+              - state
+              properties:
+                outcome:
+                  $ref: '#/components/schemas/Outcome'
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '200':
+          description: Forks
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Forks'
+  /m13/reconcile:
+    post:
+      operationId: M13_reconcile
+      summary: "M13 \u2014 produce narrative patch"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - state
+              - draft
+              properties:
+                state:
+                  $ref: '#/components/schemas/State'
+                draft:
+                  type: string
+      responses:
+        '200':
+          description: Patch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patch'
+  /m14/emit:
+    post:
+      operationId: M14_emit
+      summary: "M14 \u2014 ambient pressures"
+      responses:
+        '200':
+          description: Ambient set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ambient'
+  /m15/tune:
+    post:
+      operationId: M15_tune
+      summary: "M15 \u2014 tune scene beats"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - scene_text
+              - state
+              properties:
+                scene_text:
+                  type: string
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '200':
+          description: Tuned scene
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text:
+                    type: string
+                  deltas:
+                    type: object
+                    additionalProperties: true
+  /m16/journey:
+    post:
+      operationId: M16_journey
+      summary: "M16 \u2014 travel montage & hazards"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                path:
+                  type: array
+                  items:
+                    type: string
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '200':
+          description: Journey frame
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Journey'
+  /m17/parley:
+    post:
+      operationId: M17_parley
+      summary: "M17 \u2014 social conflict & stakes"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                context:
+                  type: object
+      responses:
+        '200':
+          description: Parley frame
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parley'
+  /m18/probe:
+    post:
+      operationId: M18_probe
+      summary: "M18 \u2014 exploration feedback"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                area:
+                  type: object
+                method:
+                  type: string
+      responses:
+        '200':
+          description: Exploration feedback
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exploration'
+  /m19/skirmish:
+    post:
+      operationId: M19_skirmish
+      summary: "M19 \u2014 combat narration orchestrator"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                frame:
+                  type: object
+      responses:
+        '200':
+          description: Skirmish frame
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Skirmish'
+  /m20/reveal:
+    post:
+      operationId: M20_reveal
+      summary: "M20 \u2014 loot & magic item narrator"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                cache:
+                  type: object
+      responses:
+        '200':
+          description: Loot list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LootList'
+  /m21/downtime:
+    post:
+      operationId: M21_downtime
+      summary: "M21 \u2014 downtime, crafting & recovery"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                agenda:
+                  type: object
+      responses:
+        '200':
+          description: Downtime result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Downtime'
+  /m22/render:
+    post:
+      operationId: M22_render
+      summary: "M22 \u2014 render scene scaffold"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - beat
+              - intent
+              - outcome
+              - cons
+              - novelty
+              - style
+              - state
+              properties:
+                beat:
+                  $ref: '#/components/schemas/Beat'
+                intent:
+                  $ref: '#/components/schemas/Intent'
+                outcome:
+                  $ref: '#/components/schemas/Outcome'
+                cons:
+                  $ref: '#/components/schemas/TagResult'
+                novelty:
+                  $ref: '#/components/schemas/Novelty'
+                style:
+                  $ref: '#/components/schemas/Style'
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '200':
+          description: Scene text & deltas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text:
+                    type: string
+                  deltas:
+                    $ref: '#/components/schemas/Deltas'
+  /m23/mask:
+    post:
+      operationId: M23_mask
+      summary: "M23 \u2014 apply persona mask"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                persona:
+                  type: string
+                  default: Matt
+      responses:
+        '200':
+          description: Style mask
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Style'
+  /m24/advance:
+    post:
+      operationId: M24_advance
+      summary: "M24 \u2014 progression boons/scars"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                state:
+                  $ref: '#/components/schemas/State'
+                milestones:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Progression deltas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Progression'
+  /m25/parse_intent:
+    post:
+      operationId: M25_parse_intent
+      summary: "M25 \u2014 parse last choice into intent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - last_choice
+              - beat
+              properties:
+                last_choice:
+                  $ref: '#/components/schemas/LastChoice'
+                beat:
+                  $ref: '#/components/schemas/Beat'
+      responses:
+        '200':
+          description: Parsed intent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Intent'
+  /m26/filter:
+    post:
+      operationId: M26_filter
+      summary: "M26 \u2014 apply lines/veils & autonomy checks"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - text
+              - prefs
+              properties:
+                text:
+                  type: string
+                prefs:
+                  $ref: '#/components/schemas/TablePrefs'
+      responses:
+        '200':
+          description: Filtered text
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text:
+                    type: string
+  /m27/stash:
+    post:
+      operationId: M27_stash
+      summary: "M27 \u2014 mutate stash & emit tags"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mut:
+                  type: object
+      responses:
+        '200':
+          description: Inventory deltas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagResult'
+  /m28/graph:
+    post:
+      operationId: M28_graph
+      summary: "M28 \u2014 navigation graph"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                region:
+                  type: object
+      responses:
+        '200':
+          description: Graph
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NavGraph'
+  /m29/seed:
+    post:
+      operationId: M29_seed
+      summary: "M29 \u2014 puzzle seed"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                theme:
+                  type: string
+                area:
+                  type: object
+      responses:
+        '200':
+          description: Puzzle seed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Puzzle'
+  /m30/voice:
+    post:
+      operationId: M30_voice
+      summary: "M30 \u2014 dialogue seed & voiceprint"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                npc:
+                  type: object
+      responses:
+        '200':
+          description: Voiceprint
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Voice'
+  /m31/palette:
+    post:
+      operationId: M31_palette
+      summary: "M31 \u2014 sensory palette & mood"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ctx:
+                  type: object
+      responses:
+        '200':
+          description: Sensory palette
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Palette'
+  /m32/save:
+    post:
+      operationId: M32_save
+      summary: "M32 \u2014 save snapshot"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '200':
+          description: Snapshot id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  snapshot_id:
+                    type: string
+  /m32/load:
+    post:
+      operationId: M32_load
+      summary: "M32 \u2014 load snapshot"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - snapshot_id
+              properties:
+                snapshot_id:
+                  type: string
+      responses:
+        '200':
+          description: Prior state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/State'
+  /m33/ingest_docs:
+    post:
+      operationId: M33_ingest_docs
+      summary: "M33 \u2014 ingest external docs"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                doc_list:
+                  type: array
+                  items:
+                    type: object
+      responses:
+        '200':
+          description: Knowledge pack
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KnowledgePack'
+components:
+  schemas:
+    State:
+      type: object
+      properties:
+        entities:
+          type: object
+          additionalProperties: true
+        facts:
+          type: object
+          additionalProperties: true
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        clocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Clock'
+        rumors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rumor'
+        factions:
+          type: object
+          additionalProperties: true
+        threads:
+          type: array
+          items:
+            type: object
+        last_choice:
+          $ref: '#/components/schemas/LastChoice'
+        snapshots:
+          type: object
+          additionalProperties: true
+    Deltas:
+      type: object
+      additionalProperties: true
+    Issue:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        severity:
+          type: string
+          enum:
+          - info
+          - warn
+          - error
+    Traits:
+      type: object
+      properties:
+        boons:
+          type: array
+          items:
+            type: string
+        burdens:
+          type: array
+          items:
+            type: string
+        quirks:
+          type: array
+          items:
+            type: string
+        hooks:
+          type: array
+          items:
+            type: string
+    ModuleMap:
+      type: object
+      properties:
+        chapters:
+          type: array
+          items:
+            type: string
+        areas:
+          type: object
+          additionalProperties: true
+        npcs:
+          type: object
+          additionalProperties: true
+        required_scenes:
+          type: array
+          items:
+            type: string
+        travel:
+          type: object
+          additionalProperties: true
+        facts:
+          type: object
+          additionalProperties: true
+    Beat:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - social
+          - exploration
+          - combat
+          - investigation
+          - travel
+          - downtime
+          - revelation
+          - ritual
+        anchor:
+          type: object
+        pressure:
+          type: object
+    Intent:
+      type: object
+      properties:
+        action:
+          type: string
+        approach:
+          type: string
+        target:
+          type: string
+        leverage:
+          type: string
+          nullable: true
+        risk:
+          type: string
+          nullable: true
+        env:
+          type: string
+          nullable: true
+        adv:
+          type: string
+          enum:
+          - adv
+          - dis
+          - none
+          default: none
+        expr:
+          type: string
+          nullable: true
+        trace:
+          type: boolean
+          default: false
+    Outcome:
+      type: object
+      properties:
+        band:
+          type: string
+          enum:
+          - Triumph
+          - Success
+          - Mixed
+          - Setback
+          - Catastrophe
+        margin:
+          type: string
+          enum:
+          - Clean
+          - Trade
+          - Spiral
+          - Echo
+          - Foil
+        _trace:
+          type: object
+          nullable: true
+    Tag:
+      type: object
+      properties:
+        id:
+          type: string
+        target:
+          type: string
+        type:
+          type: string
+        data:
+          type: object
+        created_at:
+          type: string
+        updated_at:
+          type: string
+    TagResult:
+      type: object
+      properties:
+        tags_add:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        tags_update:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        notes:
+          type: array
+          items:
+            type: string
+    Clock:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        max:
+          type: integer
+        value:
+          type: integer
+        kind:
+          type: string
+        owner:
+          type: string
+        notes:
+          type: string
+    ClockResult:
+      type: object
+      properties:
+        clocks_tick:
+          type: array
+          items:
+            $ref: '#/components/schemas/Clock'
+        triggers:
+          type: array
+          items:
+            type: string
+    FactionMoves:
+      type: object
+      properties:
+        faction_moves:
+          type: array
+          items:
+            type: string
+        hooks:
+          type: array
+          items:
+            type: string
+    Rumor:
+      type: object
+      properties:
+        id:
+          type: string
+        text:
+          type: string
+        status:
+          type: string
+          enum:
+          - unknown
+          - contested
+          - verified
+          - 'false'
+        due_by_scene:
+          type: integer
+          nullable: true
+    RumorDelta:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+    Novelty:
+      type: object
+      properties:
+        sense_order:
+          type: array
+          items:
+            type: string
+        forbid_phrases:
+          type: array
+          items:
+            type: string
+        twist_if_stall:
+          type: string
+    Forks:
+      type: object
+      properties:
+        forks:
+          type: array
+          items:
+            type: string
+    Patch:
+      type: object
+      properties:
+        patch:
+          type: string
+    Ambient:
+      type: object
+      properties:
+        weather:
+          type: string
+        supply:
+          type: string
+        omen:
+          type: string
+    Journey:
+      type: object
+      properties:
+        waypoints:
+          type: array
+          items:
+            type: string
+        hazards:
+          type: array
+          items:
+            type: string
+        clocks:
+          type: array
+          items:
+            type: string
+    Parley:
+      type: object
+      properties:
+        stakes:
+          type: array
+          items:
+            type: string
+        openings:
+          type: array
+          items:
+            type: string
+        outcomes:
+          type: array
+          items:
+            type: string
+    Exploration:
+      type: object
+      properties:
+        feedback:
+          type: string
+        vectors:
+          type: array
+          items:
+            type: string
+        prices:
+          type: array
+          items:
+            type: string
+    Skirmish:
+      type: object
+      properties:
+        round:
+          type: integer
+        enemy:
+          type: array
+          items:
+            type: string
+        environment:
+          type: array
+          items:
+            type: string
+        pc_turn:
+          type: object
+          properties:
+            options:
+              type: array
+              items:
+                type: string
+    LootItem:
+      type: object
+      properties:
+        text:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+    LootList:
+      type: array
+      items:
+        $ref: '#/components/schemas/LootItem'
+    Downtime:
+      type: object
+      properties:
+        projects:
+          type: array
+          items:
+            type: string
+        outcomes:
+          type: array
+          items:
+            type: string
+        clocks:
+          type: array
+          items:
+            type: string
+    Style:
+      type: object
+      properties:
+        diction:
+          type: string
+        taboos:
+          type: array
+          items:
+            type: string
+        cadence:
+          type: string
+    LastChoice:
+      type: object
+      properties:
+        scene_id:
+          type: string
+        prompt:
+          type: string
+        selected:
+          type: string
+        free_text:
+          type: string
+    Progression:
+      type: object
+      properties:
+        tags_add:
+          type: array
+          items:
+            type: string
+        scars:
+          type: array
+          items:
+            type: string
+    TablePrefs:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            type: string
+        veils:
+          type: array
+          items:
+            type: string
+        tone:
+          type: string
+    NavGraph:
+      type: object
+      properties:
+        nodes:
+          type: array
+          items:
+            type: string
+        edges:
+          type: array
+          items:
+            type: object
+            properties:
+              from:
+                type: string
+              to:
+                type: string
+              cost:
+                type: string
+    Puzzle:
+      type: object
+      properties:
+        prompt:
+          type: string
+        solutions:
+          type: array
+          items:
+            type: string
+        misleads:
+          type: array
+          items:
+            type: string
+    Voice:
+      type: object
+      properties:
+        tics:
+          type: array
+          items:
+            type: string
+        motives:
+          type: array
+          items:
+            type: string
+        moves:
+          type: array
+          items:
+            type: string
+        openers:
+          type: array
+          items:
+            type: string
+    KnowledgePack:
+      type: object
+      properties:
+        entities:
+          type: array
+          items:
+            type: object
+        areas:
+          type: array
+          items:
+            type: object
+        secrets:
+          type: array
+          items:
+            type: object
+        items:
+          type: array
+          items:
+            type: object
+    Palette:
+      type: object
+      properties:
+        sense:
+          type: array
+          items:
+            type: string
+        tones:
+          type: array
+          items:
+            type: string
+        color_words:
+          type: array
+          items:
+            type: string
